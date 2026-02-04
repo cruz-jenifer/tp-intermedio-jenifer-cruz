@@ -3,6 +3,7 @@ import cors from 'cors';
 import authRoutes from './routes/auth.routes.js';
 import reservaRoutes from './routes/reserva.routes.js';
 
+
 const app: Application = express();
 
 app.use(express.json());
@@ -15,7 +16,9 @@ message: '¡El sistema de Reservas está vivo! 🏨',
 timestamp: new Date().toISOString()
 });
 });
+
 app.use('/api/reservas', reservaRoutes);
 app.use('/api/auth', authRoutes);
+app.use('/api/reservas', reservaRoutes);
 
 export default app;

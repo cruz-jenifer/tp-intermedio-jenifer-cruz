@@ -3,11 +3,8 @@ import jwt from 'jsonwebtoken';
 import * as userModel from '../models/user.model.js';
 import { User } from '../models/user.model.js';
 
-//  Registro de Usuario
 export const registerUser = async (user: User): Promise<User> => {
-   
     const hashedPassword = await bcrypt.hash(user.password, 10);
-
     
     const newUser = await userModel.createUser({
         ...user,
@@ -17,32 +14,20 @@ export const registerUser = async (user: User): Promise<User> => {
     return newUser;
 };
 
-
 export const loginUser = async (email: string, passwordRaw: string) => {
-   
     const user = await userModel.findUserByEmail(email);
     
-    if (!user) {
-        return null; 
-    }
+    if (!user) return null;
 
     const isPasswordValid = await bcrypt.compare(passwordRaw, user.password);
-    
-    if (!isPasswordValid) {
-        return null; 
-    }
+    if (!isPasswordValid) return null;
 
     const token = jwt.sign(
-        { 
-            id: user.id, 
-            email: user.email, 
-            role: user.role 
-        },
-        process.env.JWT_SECRET || 'secret_key', 
+        { id: user.id, email: user.email, role: user.role },
+        process.env.JWT_SECRET || 'secret_key',
         { expiresIn: '2h' }
     );
 
-   
     return { 
         token, 
         user: { 

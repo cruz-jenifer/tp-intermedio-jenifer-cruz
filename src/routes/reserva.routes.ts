@@ -1,17 +1,12 @@
 import { Router } from 'express';
-// IMPORTANTE: Agregamos .js al final porque es un módulo local
+import { ReservaController } from '../controllers/reserva.controller.js';
 import { authMiddleware } from '../middlewares/auth.middleware.js';
-import { getMisReservas, crearReserva } from '../controllers/reserva.controller.js';
 
 const router = Router();
 
-// Rutas Públicas 
-router.get('/hoteles-disponibles', (req, res) => {
-    res.json({ message: 'Lista de hoteles pública' });
-});
+router.use(authMiddleware);
 
-// Rutas Privadas 
-router.get('/mis-reservas', authMiddleware, getMisReservas);
-router.post('/nueva-reserva', authMiddleware, crearReserva);
+router.post('/', ReservaController.create);
+router.get('/', ReservaController.getAll);
 
 export default router;
