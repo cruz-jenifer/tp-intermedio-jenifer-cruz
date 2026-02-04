@@ -1,6 +1,6 @@
-import app from './app';
+import app from './app.js';
 import dotenv from 'dotenv';
-import { checkConnection } from './config/database';
+import { checkConnection } from './config/database.js';
 
 dotenv.config();
 const PORT = process.env.PORT || 3000;

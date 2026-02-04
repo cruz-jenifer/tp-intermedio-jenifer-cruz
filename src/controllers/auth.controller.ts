@@ -1,13 +1,15 @@
-import { Request, Response } from 'express';
+import { Request, Response, NextFunction } from 'express';
 import * as authService from '../services/auth.service.js';
+import { AppError } from '../utils/AppError.js';
 
 export class AuthController {
-    static async register(req: Request, res: Response) {
+    static async register(req: Request, res: Response, next: NextFunction) {
         try {
             const { firstName, lastName, email, password } = req.body;
 
             if (!firstName || !lastName || !email || !password) {
-                return res.status(400).json({ message: 'Faltan campos obligatorios' });
+                // delegamos el error 400
+                return next(new AppError('Faltan campos obligatorios', 400));
             }
 
             await authService.registerUser({
@@ -21,25 +23,23 @@ export class AuthController {
                 message: 'Usuario registrado exitosamente'
             });
         } catch (error: any) {
-            if (error.code === 'ER_DUP_ENTRY') {
-                return res.status(409).json({ message: 'El email ya existe' });
-            }
-            res.status(500).json({ message: 'Error interno del servidor' });
+            
+            next(error);
         }
     }
 
-    static async login(req: Request, res: Response) {
+    static async login(req: Request, res: Response, next: NextFunction) {
         try {
             const { email, password } = req.body;
             const result = await authService.loginUser(email, password);
 
             if (!result) {
-                return res.status(401).json({ message: 'Credenciales inválidas' });
+                return next(new AppError('Credenciales inválidas', 401));
             }
 
             res.json(result);
         } catch (error: any) {
-            res.status(500).json({ message: 'Error al iniciar sesión' });
+            next(error);
         }
     }
 }
