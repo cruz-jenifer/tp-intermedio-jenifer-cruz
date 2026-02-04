@@ -34,4 +34,24 @@ export class ReservaController {
             next(error);
         }
     }
+
+    static async update(req: Request, res: Response, next: NextFunction) {
+        try {
+            const userId = (req.user as any)?.id;
+            const reservaId = parseInt(req.params.id);
+            
+            if (!userId) return next(new AppError('Usuario no autenticado', 401));
+            if (isNaN(reservaId)) return next(new AppError('ID inválido', 400));
+
+            const reservaActualizada = await ReservaService.updateReserva(reservaId, userId, req.body);
+
+            if (!reservaActualizada) {
+                return next(new AppError('Reserva no encontrada o no autorizada', 404));
+            }
+
+            res.json(reservaActualizada);
+        } catch (error) {
+            next(error);
+        }
+    }
 }

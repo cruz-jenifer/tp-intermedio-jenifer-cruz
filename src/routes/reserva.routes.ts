@@ -8,5 +8,6 @@ router.use(authMiddleware);
 
 router.post('/', ReservaController.create);
 router.get('/', ReservaController.getAll);
+router.patch('/:id', ReservaController.update);
 
 export default router;
